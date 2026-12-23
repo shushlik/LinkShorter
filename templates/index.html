@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Сокращатель ссылок{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h2 class="mb-0">🔗 Сократи ссылку</h2>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <input type="text" name="url" class="form-control form-control-lg"
+                            placeholder="https://example.com/очень-длинная-ссылка..." required>
+                    </div>
+                    
+                    <!-- Новое поле для кастомного кода -->
+                    <div class="mb-3">
+                        <label class="form-label">Кастомный код (необязательно)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">/</span>
+                            <input type="text" name="custom_code" class="form-control" 
+
+                                placeholder="мой-код" pattern="[a-zA-Z0-9_-]{3,20}" 
+                                title="3-20 символов: буквы, цифры, дефис, подчёркивание">
+                        </div>
+                        <small class="text-muted">Оставьте пустым для автоматической генерации</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Теги (через запятую, необязательно)</label>
+                        <input type="text" name="tags" class="form-control" 
+                            placeholder="работа, youtube, важное">
+                        <small class="text-muted">Например: работа, соцсети, проекты</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100">✂️ Сократить!</button>
+                </form>
+
+                {% if short_url %}
+                    <div class="alert alert-success mt-4">
+                        <p class="mb-2 fw-bold">✅ Твоя короткая ссылка:</p>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ short_url }}"
+                                   readonly id="resultLink">
+                            <button class="btn btn-outline-success" type="button" onclick="copyLink()">
+                                📋 Копировать
+                            </button>
+                        </div>
+                        <a href="{{ short_url }}" target="_blank" class="btn btn-link mt-2">
+                            Открыть в новой вкладке →
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer text-center bg-light">
+                <a href="/links" class="text-decoration-none">📋 Посмотреть все мои ссылки</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copyLink() {
+    const input = document.getElementById('resultLink');
+    input.select();
+    navigator.clipboard.writeText(input.value)
+        .then(() => alert('Ссылка скопирована!'))
+        .catch(() => alert('Не удалось скопировать'));
+}
+</script>
+{% endblock %}

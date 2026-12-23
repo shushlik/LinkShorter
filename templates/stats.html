@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика: /{{ short_code }}{% endblock %}
+
+{% block content %}
+<a href="/links" class="btn btn-light mb-3">← Назад к списку</a>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">📊 Статистика: <code>/{{ short_code }}</code></h1>
+    <a href="/export/{{ short_code }}" class="btn btn-success">
+        📥 Скачать CSV
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Оригинальная ссылка</h5>
+        <p class="card-text"><a href="{{ original_url }}" target="_blank">{{ original_url }}</a></p>
+        <p class="text-muted">Создана: {{ created_at }}</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h3 class="text-primary">{{ total_clicks }}</h3>
+                <p class="text-muted mb-0">Всего переходов</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-success">{{ first_click or '—' }}</h5>
+                <p class="text-muted mb-0">Первый клик</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="text-info">{{ last_click or '—' }}</h5>
+                <p class="text-muted mb-0">Последний клик</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if daily_stats %}
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white"><h4 class="mb-0">📈 Переходы по дням</h4></div>
+    <div class="card-body">
+        {% for date, count in daily_stats %}
+        <div class="mb-2">
+            <div class="d-flex justify-content-between mb-1">
+                <span>{{ date }}</span>
+                <span class="fw-bold">{{ count }} кликов</span>
+            </div>
+            <div class="progress" style="height: 20px;">
+                <div class="progress-bar bg-success" role="progressbar"
+                     style="width: {{ (count / max_clicks * 100)|int }}%">{{ count }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">Пока нет ни одного перехода по этой ссылке.</div>
+{% endif %}
+
+{% if browser_stats or device_stats or country_stats %}
+<div class="row mb-4">
+    {% if browser_stats %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white"><h4 class="mb-0">🌐 Браузеры</h4></div>
+            <div class="card-body">
+                {% for browser, count in browser_stats %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ browser }}</span><span class="fw-bold">{{ count }}</span>
+                    </div>
+                    <div class="progress" style="height: 16px;">
+                        <div class="progress-bar bg-info"
+                             style="width: {{ (count / total_clicks * 100)|int }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if device_stats %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark"><h4 class="mb-0">📱 Устройства</h4></div>
+            <div class="card-body">
+                {% for device, count in device_stats %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ device }}</span><span class="fw-bold">{{ count }}</span>
+                    </div>
+                    <div class="progress" style="height: 16px;">
+                        <div class="progress-bar bg-warning"
+                             style="width: {{ (count / total_clicks * 100)|int }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if country_stats %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white"><h4 class="mb-0">🌍 Страны</h4></div>
+            <div class="card-body">
+                {% for country, count in country_stats %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span>{{ country }}</span><span class="fw-bold">{{ count }}</span>
+                    </div>
+                    <div class="progress" style="height: 16px;">
+                        <div class="progress-bar bg-success"
+                             style="width: {{ (count / total_clicks * 100)|int }}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if recent_clicks %}
+<div class="card">
+    <div class="card-header bg-secondary text-white"><h4 class="mb-0">🕐 Последние переходы</h4></div>
+    <div class="card-body">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Браузер</th>
+                    <th>Устройство</th>
+                    <th>Страна</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for click in recent_clicks %}
+                <tr>
+                    <td>{{ click.time }}</td>
+                    <td>{{ click.browser }}</td>
+                    <td>{{ click.device }}</td>
+                    <td>{{ click.country }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
