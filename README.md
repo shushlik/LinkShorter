@@ -78,5 +78,5 @@
 
 1. Клонируй репозиторий:
 ```bash
-git clone https://github.com/ТВОЙ_ЛОГИН/LinkShorter.git
+git clone https://github.com/shushlik/LinkShorter.git
 cd LinkShorter
